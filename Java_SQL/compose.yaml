@@ -5,10 +5,8 @@ name: postboard
 # Container names are left to compose (postboard-app / postboard-db), and no
 # restart policy is set: a crash should be visible, not papered over.
 services:
-
   db:
-    build:
-      context: ./Docker-db
+    image: sayyadvazeer/postboard:db
     environment:
       POSTGRES_DB: postboard
       POSTGRES_USER: postboard
@@ -24,11 +22,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    network:
+      - mynetwork
 
   app:
-    build:
-      context: .
-      dockerfile: Docker-app/Dockerfile
+    image: sayyadvazeer/postboard:app
     depends_on:
       db:
         condition: service_healthy
@@ -44,6 +42,11 @@ services:
       timeout: 5s
       retries: 10
       start_period: 40s
+    network:
+      - mynetwork
 
 volumes:
   postboard-data:
+networks:
+  mynetwork:
+    driver: overlay
