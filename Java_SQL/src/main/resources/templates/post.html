@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head(${post.title})}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('posts')}"></header>
+
+<main class="shell page">
+    <a class="back-link" th:href="@{/posts}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+        </svg>
+        All posts
+    </a>
+
+    <article class="post-detail">
+        <header class="detail-header">
+            <p class="detail-kicker">
+                <time th:text="${post.createdLabel}">Nov 1, 2026</time>
+                <span aria-hidden="true">·</span>
+                <span th:text="${post.readingMinutes} + ' min read'">3 min read</span>
+                <span th:if="${post.anonymous}" class="badge">anonymous</span>
+                <span th:if="${post.edited}" class="badge">edited</span>
+            </p>
+            <h1 th:text="${post.title}">Post title</h1>
+            <div class="detail-byline">
+                <span class="avatar avatar--lg" th:style="'--avatar:' + ${post.avatarColor}"
+                      th:text="${post.initials}">SV</span>
+                <div>
+                    <span class="author" th:text="${post.author}">Author</span>
+                    <span class="meta">Written on <span th:text="${post.createdLabel}">Nov 1, 2026</span></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="post-body" th:text="${post.content}">Post content</div>
+
+        <footer class="detail-actions">
+            <div th:replace="~{fragments :: likeButton(${post})}"></div>
+            <div class="detail-buttons" th:if="${post.isOwnedBy(currentUser)}">
+                <a class="btn btn-ghost" th:href="@{/posts/{id}/edit(id=${post.id})}">Edit post</a>
+                <button class="btn btn-danger-ghost" type="button" data-open-dialog="delete-dialog">
+                    Delete
+                </button>
+            </div>
+        </footer>
+    </article>
+
+    <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title"
+            th:if="${post.isOwnedBy(currentUser)}">
+        <form method="post" th:action="@{/posts/{id}/delete(id=${post.id})}">
+            <h2 id="delete-title">Delete this post?</h2>
+            <p>
+                “<strong th:text="${post.title}">Post title</strong>” will be removed for good.
+                This cannot be undone.
+            </p>
+            <div class="dialog-actions">
+                <button class="btn btn-quiet" type="button" data-close-dialog>Cancel</button>
+                <button class="btn btn-danger" type="submit">Delete post</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

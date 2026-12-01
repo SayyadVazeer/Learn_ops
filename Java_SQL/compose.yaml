@@ -1,0 +1,49 @@
+name: postboard
+
+# Two services only: the app and its database.
+# Each one builds from its own folder: Docker-app/ and Docker-db/.
+# Container names are left to compose (postboard-app / postboard-db), and no
+# restart policy is set: a crash should be visible, not papered over.
+services:
+
+  db:
+    build:
+      context: ./Docker-db
+    environment:
+      POSTGRES_DB: postboard
+      POSTGRES_USER: postboard
+      POSTGRES_PASSWORD: postboard
+    ports:
+      - "5432:5432"          # so you can connect with psql / DBeaver too
+    volumes:
+      # Postgres 18 keeps data in /var/lib/postgresql/18/docker,
+      # so the volume belongs one level up.
+      - postboard-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postboard -d postboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Docker-app/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/postboard
+      DB_USERNAME: postboard
+      DB_PASSWORD: postboard
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+volumes:
+  postboard-data:

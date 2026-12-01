@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('Not found')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('')}"></header>
+
+<main class="shell page">
+    <section class="empty empty--error">
+        <p class="big-code">404</p>
+        <h2>That page is not here</h2>
+        <p>The post may have been deleted, or the link is a little off.</p>
+        <a class="btn btn-primary" th:href="@{/posts}">Back to all posts</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

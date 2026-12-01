@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('Not your post')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('')}"></header>
+
+<main class="shell page">
+    <section class="empty empty--error">
+        <p class="big-code">403</p>
+        <h2>That post is not yours</h2>
+        <p>Only the account that wrote a post can edit or delete it.</p>
+        <a class="btn btn-primary" th:href="@{/posts}">Back to all posts</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

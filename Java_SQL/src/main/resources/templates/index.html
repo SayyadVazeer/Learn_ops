@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('All posts')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('posts')}"></header>
+
+<main class="shell page">
+    <section class="hero">
+        <p class="eyebrow">Community notes</p>
+        <h1>Write it down. <span class="gradient-text">Share what you learned.</span></h1>
+        <p class="hero-sub">
+            A deliberately small CRUD app: create, read, update and delete posts.
+            Spring Boot renders the pages, PostgreSQL stores the rows.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" th:href="@{/posts/new}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                New post
+            </a>
+            <span class="hero-stat">
+                <strong th:text="${totalPosts}">0</strong>
+                <span th:text="${totalPosts == 1} ? 'post published' : 'posts published'">posts published</span>
+            </span>
+        </div>
+    </section>
+
+    <form class="search" method="get" th:action="@{/posts}" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" th:value="${q}" placeholder="Search by title, author or text"
+               aria-label="Search posts" autocomplete="off">
+        <button class="btn btn-ghost" type="submit">Search</button>
+        <a class="btn btn-quiet" th:if="${!#strings.isEmpty(q)}" th:href="@{/posts}">Clear</a>
+    </form>
+
+    <p class="result-note" th:if="${!#strings.isEmpty(q)}">
+        <strong th:text="${posts.totalElements}">0</strong>
+        <span th:text="${posts.totalElements == 1} ? 'post matches' : 'posts match'">posts match</span>
+        “<span th:text="${q}">query</span>”
+    </p>
+
+    <section class="post-grid" th:if="${!posts.empty}" aria-label="Posts">
+        <article class="post-card" th:each="post : ${posts}">
+            <div class="card-top">
+                <span class="avatar" th:style="'--avatar:' + ${post.avatarColor}" th:text="${post.initials}">SV</span>
+                <div class="card-byline">
+                    <span class="author" th:text="${post.author}">Author</span>
+                    <span class="meta">
+                        <time th:text="${post.createdLabel}">Nov 1, 2026</time>
+                        <span aria-hidden="true">·</span>
+                        <span th:text="${post.readingMinutes} + ' min read'">3 min read</span>
+                    </span>
+                </div>
+            </div>
+
+            <h2 class="card-title">
+                <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">Post title</a>
+            </h2>
+            <p class="card-excerpt" th:text="${post.excerpt}">A short excerpt of the post.</p>
+
+            <div class="card-footer">
+                <a class="card-link" th:href="@{/posts/{id}(id=${post.id})}">
+                    Read post
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </a>
+                <div th:replace="~{fragments :: likeButton(${post})}"></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="empty" th:if="${posts.empty}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/>
+            <path d="M14 4v6h6M8 14h7M8 17h4"/>
+        </svg>
+        <h2 th:if="${!#strings.isEmpty(q)}">Nothing found for “<span th:text="${q}">query</span>”</h2>
+        <h2 th:unless="${!#strings.isEmpty(q)}">No posts yet</h2>
+        <p th:if="${!#strings.isEmpty(q)}">Try a shorter word, or clear the search to see every post.</p>
+        <p th:unless="${!#strings.isEmpty(q)}">The board is empty. Write the first post — it takes about a minute.</p>
+        <a class="btn btn-primary" th:href="@{/posts/new}">Write a post</a>
+    </section>
+
+    <nav class="pager" th:if="${posts.totalPages > 1}" aria-label="Pagination">
+        <a class="pager-btn" th:if="${posts.hasPrevious()}"
+           th:href="@{/posts(page=${posts.number - 1}, q=${q})}">← Prev</a>
+        <span class="pager-btn is-disabled" th:unless="${posts.hasPrevious()}">← Prev</span>
+
+        <a th:each="pageNumber : ${pageNumbers}"
+           class="pager-num"
+           th:classappend="${pageNumber == posts.number} ? 'is-current'"
+           th:href="@{/posts(page=${pageNumber}, q=${q})}"
+           th:text="${pageNumber + 1}"
+           th:aria-current="${pageNumber == posts.number} ? 'page' : null">1</a>
+
+        <a class="pager-btn" th:if="${posts.hasNext()}"
+           th:href="@{/posts(page=${posts.number + 1}, q=${q})}">Next →</a>
+        <span class="pager-btn is-disabled" th:unless="${posts.hasNext()}">Next →</span>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

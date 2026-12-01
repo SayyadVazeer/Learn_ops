@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('My posts')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('mine')}"></header>
+
+<main class="shell page">
+    <p class="eyebrow">Your writing</p>
+    <h1 class="page-title">My posts</h1>
+    <p class="page-sub">
+        Everything this account published, anonymous ones included. Only you can edit or delete them.
+    </p>
+
+    <div class="mini-list" th:if="${!posts.empty}">
+        <article class="mini-row" th:each="post : ${posts}">
+            <div class="mini-body">
+                <h3><a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}">Title</a></h3>
+                <p class="meta">
+                    <time th:text="${post.createdLabel}">Nov 1, 2026</time>
+                    <span aria-hidden="true">·</span>
+                    <span th:text="${post.likes} + ' likes'">0 likes</span>
+                    <span class="badge" th:if="${post.anonymous}">anonymous</span>
+                    <span class="badge" th:if="${post.edited}">edited</span>
+                </p>
+            </div>
+            <div class="mini-actions">
+                <a class="btn btn-ghost" th:href="@{/posts/{id}/edit(id=${post.id})}">Edit</a>
+                <a class="btn btn-quiet" th:href="@{/posts/{id}(id=${post.id})}">Open</a>
+            </div>
+        </article>
+    </div>
+
+    <section class="empty" th:if="${posts.empty}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/>
+            <path d="M14 4v6h6M8 14h7M8 17h4"/>
+        </svg>
+        <h2>Nothing here yet</h2>
+        <p>Posts you publish show up on this page, including the ones you post anonymously.</p>
+        <a class="btn btn-primary" th:href="@{/posts/new}">Write a post</a>
+    </section>
+
+    <nav class="pager" th:if="${posts.totalPages > 1}" aria-label="Pagination">
+        <a class="pager-btn" th:if="${posts.hasPrevious()}"
+           th:href="@{/posts/mine(page=${posts.number - 1})}">← Prev</a>
+        <span class="pager-btn is-disabled" th:unless="${posts.hasPrevious()}">← Prev</span>
+
+        <a th:each="pageNumber : ${pageNumbers}"
+           class="pager-num"
+           th:classappend="${pageNumber == posts.number} ? 'is-current'"
+           th:href="@{/posts/mine(page=${pageNumber})}"
+           th:text="${pageNumber + 1}">1</a>
+
+        <a class="pager-btn" th:if="${posts.hasNext()}"
+           th:href="@{/posts/mine(page=${posts.number + 1})}">Next →</a>
+        <span class="pager-btn is-disabled" th:unless="${posts.hasNext()}">Next →</span>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

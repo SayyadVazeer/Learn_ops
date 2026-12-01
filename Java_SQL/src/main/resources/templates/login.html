@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('Log in')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('')}"></header>
+
+<main class="shell page page--auth">
+    <section class="auth-card">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Log in</h1>
+        <p class="auth-sub">Sign in to write posts and to edit or delete your own.</p>
+
+        <p class="auth-note auth-note--error" th:if="${error}" role="alert">
+            That username and password did not match an account.
+        </p>
+        <p class="auth-note auth-note--ok" th:if="${loggedOut}" role="status">
+            You have been logged out.
+        </p>
+        <p class="auth-note auth-note--ok" th:if="${expired}" role="status">
+            You were already signed out — the page you used was out of date. Log in again below.
+        </p>
+
+        <form class="auth-form" method="post" th:action="@{/login}">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username"
+                       th:value="${username}" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-split"><span>or</span></p>
+
+        <form method="post" th:action="@{/guest}">
+            <button class="btn btn-ghost btn-block" type="submit">Continue as guest</button>
+        </form>
+        <p class="auth-hint">
+            A guest gets their own account for this visit — no username or password needed.
+            Logging out ends it.
+        </p>
+
+        <p class="auth-switch">No account yet? <a th:href="@{/signup}">Create one</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

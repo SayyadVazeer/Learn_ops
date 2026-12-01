@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('Sign up')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('')}"></header>
+
+<main class="shell page page--auth">
+    <section class="auth-card">
+        <p class="eyebrow">New here</p>
+        <h1>Create an account</h1>
+        <p class="auth-sub">
+            Pick a username and a password. Email, gender and the rest are optional and live on
+            your profile page.
+        </p>
+
+        <form class="auth-form" method="post" th:action="@{/signup}" th:object="${form}" novalidate>
+            <div class="field">
+                <label for="username">Username <span class="req" aria-hidden="true">*</span></label>
+                <input id="username" type="text" th:field="*{username}" maxlength="32" autocomplete="username"
+                       placeholder="6–32 letters, numbers, . _ -" autofocus
+                       th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Error</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="password">Password <span class="req" aria-hidden="true">*</span></label>
+                <input id="password" name="password" type="password" autocomplete="new-password"
+                       placeholder="At least 8 characters"
+                       th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="passwordConfirm">Confirm password <span class="req" aria-hidden="true">*</span></label>
+                <input id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password"
+                       placeholder="Type it again"
+                       th:classappend="${#fields.hasErrors('passwordConfirm')} ? 'has-error'">
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('passwordConfirm')}"
+                          th:errors="*{passwordConfirm}">Error</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a th:href="@{/login}">Log in</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

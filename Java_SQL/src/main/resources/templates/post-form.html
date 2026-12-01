@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head(${mode == 'edit'} ? 'Edit post' : 'New post')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('new')}"></header>
+
+<main class="shell page page--narrow">
+    <a class="back-link" th:href="@{/posts}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"/>
+        </svg>
+        All posts
+    </a>
+
+    <section class="form-card">
+        <header class="form-header">
+            <h1 th:text="${mode == 'edit'} ? 'Edit your post' : 'Write a new post'">Write a new post</h1>
+            <p th:text="${mode == 'edit'}
+                ? 'Change what you need and save. The updated date changes, the publish date stays.'
+                : 'Title and text. Your name comes from your account.'">
+                Title and text.
+            </p>
+            <p class="form-byline" th:if="${currentUser != null}">
+                Posting as <strong th:text="${currentUser.displayName}">you</strong>
+            </p>
+        </header>
+
+        <form method="post"
+              th:action="@{${formAction}}"
+              th:object="${form}"
+              data-post-form
+              novalidate>
+
+            <div class="field">
+                <label for="title">Title <span class="req" aria-hidden="true">*</span></label>
+                <input id="title" type="text" th:field="*{title}" maxlength="160" autocomplete="off"
+                       data-counter="title"
+                       placeholder="e.g. What I learned from my first Docker build"
+                       th:classappend="${#fields.hasErrors('title')} ? 'has-error'"
+                       th:attr="aria-invalid=${#fields.hasErrors('title')}">
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</span>
+                    <span class="counter"><span data-count-for="title">0</span>/160</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="content">Post <span class="req" aria-hidden="true">*</span></label>
+                <textarea id="content" rows="12" th:field="*{content}" maxlength="20000"
+                          data-counter="content"
+                          placeholder="Write your post. Blank lines separate paragraphs."
+                          th:classappend="${#fields.hasErrors('content')} ? 'has-error'"
+                          th:attr="aria-invalid=${#fields.hasErrors('content')}"></textarea>
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Error</span>
+                    <span class="counter"><span data-count-for="content">0</span> characters</span>
+                </div>
+            </div>
+
+            <div class="field field--check">
+                <input id="anonymous" type="checkbox" th:field="*{anonymous}">
+                <label for="anonymous">
+                    Post anonymously
+                    <span class="hint">
+                        Readers see “Anonymous” instead of your name. You keep the edit and delete
+                        buttons, and the post still appears under “My posts”.
+                    </span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit"
+                        th:text="${mode == 'edit'} ? 'Save changes' : 'Publish post'">Publish post</button>
+                <a class="btn btn-quiet"
+                   th:href="${mode == 'edit'} ? @{/posts/{id}(id=${postId})} : @{/posts}">Cancel</a>
+                <span class="form-hint">Tip: Ctrl / ⌘ + Enter saves.</span>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

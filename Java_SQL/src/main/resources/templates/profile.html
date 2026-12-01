@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head th:replace="~{fragments :: head('Profile')}"></head>
+<body>
+
+<header th:replace="~{fragments :: header('')}"></header>
+
+<main class="shell page page--narrow">
+    <section class="form-card">
+        <div class="profile-head">
+            <span class="profile-avatar" aria-hidden="true" th:text="${currentUser.initials}">SV</span>
+            <div class="profile-id">
+                <h1 th:text="${currentUser.displayName}">sayyad</h1>
+                <p class="profile-meta">
+                    <span><strong th:text="${postCount}">0</strong>
+                        <span th:text="${postCount == 1} ? 'post' : 'posts'">posts</span></span>
+                    <span aria-hidden="true">·</span>
+                    <a th:href="@{/posts/mine}">See my posts</a>
+                </p>
+            </div>
+        </div>
+
+        <p class="auth-sub" th:if="${currentUser.guest}">
+            Guest accounts cannot be logged into again, so these details only last for this visit.
+        </p>
+
+        <form method="post" th:action="@{/profile}" th:object="${form}" novalidate>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" th:field="*{email}" maxlength="120" autocomplete="email"
+                       placeholder="you@example.com"
+                       th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+                    <span class="counter">optional</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" th:field="*{gender}">
+                    <option value="">Prefer not to say</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="non-binary">Non-binary</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="location">Location</label>
+                <input id="location" type="text" th:field="*{location}" maxlength="80"
+                       placeholder="City, country" autocomplete="address-level2">
+            </div>
+
+            <div class="field">
+                <label for="bio">About you</label>
+                <textarea id="bio" rows="5" th:field="*{bio}" maxlength="500" data-counter="bio"
+                          placeholder="A line or two about what you write about."></textarea>
+                <div class="field-meta">
+                    <span class="error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}">Error</span>
+                    <span class="counter"><span data-count-for="bio">0</span>/500</span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save profile</button>
+                <a class="btn btn-quiet" th:href="@{/posts}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragments :: toast}"></div>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>
