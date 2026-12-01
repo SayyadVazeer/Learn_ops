@@ -1,5 +1,3 @@
-name: postboard
-
 # Two services only: the app and its database.
 # Each one builds from its own folder: Docker-app/ and Docker-db/.
 # Container names are left to compose (postboard-app / postboard-db), and no
