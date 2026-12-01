@@ -1,4 +1,3 @@
-version: "1.0"
 name: postboard
 
 # Two services only: the app and its database.
