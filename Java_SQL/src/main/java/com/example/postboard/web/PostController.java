@@ -67,7 +67,10 @@ public class PostController {
     }
 
     @GetMapping("/new")
-    public String createForm(Model model) {
+    public String createForm(Authentication authentication, Model model) {
+        if (currentUser.require(authentication).isGuest()) {
+            return "redirect:/login?posting";
+        }
         model.addAttribute("form", new PostForm());
         model.addAttribute("mode", "create");
         model.addAttribute("formAction", "/posts");
@@ -80,12 +83,16 @@ public class PostController {
                          Model model,
                          Authentication authentication,
                          RedirectAttributes redirect) {
+        // Guests can read and like, but publishing needs a real account.
+        AppUser author = currentUser.require(authentication);
+        if (author.isGuest()) {
+            return "redirect:/login?posting";
+        }
         if (binding.hasErrors()) {
             model.addAttribute("mode", "create");
             model.addAttribute("formAction", "/posts");
             return "post-form";
         }
-        AppUser author = currentUser.require(authentication);
         Post post = postService.create(form, author);
         redirect.addFlashAttribute("toast", "Post published");
         return "redirect:/posts/" + post.getId();

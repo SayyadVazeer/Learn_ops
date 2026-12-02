@@ -21,6 +21,10 @@
             You were already signed out — the page you used was out of date. Log in again below.
         </p>
 
+        <p class="auth-note" th:if="${posting}" role="status">
+            Publishing needs an account. Guests can read and like posts, but only a logged-in account can write one.
+        </p>
+
         <form class="auth-form" method="post" th:action="@{/login}">
             <div class="field">
                 <label for="username">Username</label>

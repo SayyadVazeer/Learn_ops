@@ -46,11 +46,13 @@ public class AuthController {
     public String loginPage(@RequestParam(name = "error", required = false) String error,
                             @RequestParam(name = "logout", required = false) String logout,
                             @RequestParam(name = "expired", required = false) String expired,
+                            @RequestParam(name = "posting", required = false) String posting,
                             @RequestParam(name = "username", required = false) String username,
                             Model model) {
         model.addAttribute("error", error != null);
         model.addAttribute("loggedOut", logout != null);
         model.addAttribute("expired", expired != null);
+        model.addAttribute("posting", posting != null);
         model.addAttribute("username", username);
         return "login";
     }

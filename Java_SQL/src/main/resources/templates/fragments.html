@@ -47,7 +47,8 @@
                    th:href="@{/posts/mine}"
                    th:classappend="${active == 'mine'} ? 'is-active'"
                    class="nav-link nav-link--wide">My posts</a>
-                <a th:href="@{/posts/new}"
+                <a th:if="${currentUser == null or !currentUser.guest}"
+                   th:href="@{/posts/new}"
                    th:classappend="${active == 'new'} ? 'is-active'"
                    class="nav-link nav-link--cta" title="New post">
                     <svg class="cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"

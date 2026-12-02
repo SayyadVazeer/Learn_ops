@@ -4,7 +4,7 @@ A small CRUD app for posts — built to learn the full request path without extr
 
 - **Create / read / update / delete** your own posts
 - **Sign up / log in / log out** — BCrypt hashed passwords, session cookie
-- **Continue as guest** — one click, no username or password
+- **Continue as guest** — one click, no username or password (read and like; publishing needs an account)
 - **Profile page** for the optional details (email, gender, location, bio)
 - **My posts** — everything you wrote, anonymous ones included
 - **Post anonymously** — readers see “Anonymous”, you keep the edit button
@@ -34,28 +34,50 @@ RabbitMQ, Elasticsearch, Memcached and MySQL. This project keeps the useful idea
 ## Run it
 
 ```bash
-docker compose up --build
+mvn -B clean package          # Maven builds target/postboard-1.0.0.jar
+docker compose up --build     # Docker only wraps that jar
 ```
 
-There are two Dockerfiles, one per container, matching the folder layout of the original
-project:
+**Maven builds the jar; Docker never compiles anything.** The `Dockerfile` in the repo root
+is a single runtime stage: it copies `target/*.jar` onto a JRE 21 Alpine image
+(`COPY --chown`, so ownership costs no extra layer) and runs it as a non-root user. Built
+image: ~132 MB, and the build needs no JDK, no Maven and no source tree — only the jar. That
+keeps the Jenkins build and a local build identical. The database uses the stock
+`postgres:18-alpine` image — the schema belongs to Flyway, so there is nothing to build for
+it.
 
-- `Docker-app/Dockerfile` builds the jar in a Maven + JDK 21 stage, then copies only that jar
-  onto a JRE 21 Alpine image (`COPY --chown`, so ownership costs no extra layer) and runs it
-  as a non-root user. Built image: ~132 MB.
-- `Docker-db/Dockerfile` exists to pin the database version in one place. The official
-  `postgres:18-alpine` image already declares the data volume (`/var/lib/postgresql`) and
-  port 5432 and already runs in UTC, so the file adds nothing on top of `FROM`. The schema
-  is Flyway's job, not the image's.
-
-Building them by hand, without compose:
+Building the image by hand, without compose:
 
 ```bash
-docker build -f Docker-app/Dockerfile -t postboard-app .
-docker build -t postboard-db Docker-db
+mvn -B clean package                            # 1. build
+docker build -t sayyadvazeer/postboard:app .    # 2. package
 ```
 
-Open <http://localhost:8080> — the database is created and seeded by Flyway on first start.
+### Deploy it as a Docker stack (Swarm)
+
+`docker stack deploy` does not build images, so the image has to exist on the node first.
+The same `compose.yaml` is used for both:
+
+```bash
+docker swarm init                              # once, if the node is not in a swarm
+mvn -B clean package                           # Jenkins build step
+docker build -t sayyadvazeer/postboard:app .   # Jenkins package step
+docker push sayyadvazeer/postboard:app         # Swarm pulls this tag
+docker stack deploy -c compose.yaml postboard
+docker stack services postboard                # postboard_app + postboard_db
+```
+
+Two differences from Compose: Swarm ignores `build:` and `depends_on:`, so the image must
+already be built and the app simply retries the database instead of waiting for it; and the
+published port goes through the routing mesh.
+
+More than one app container is a Swarm feature: `docker service scale postboard_app=2`.
+Two caveats — sessions live inside each container's memory, so every replica keeps its own
+logins, and `docker compose up` cannot run two replicas against host port 8080 (the second
+one fails with `port is already allocated`).
+
+Open <http://localhost:1112> — the database is created and seeded by Flyway on first start.
+(The app still listens on 8080 inside the container; `compose.yaml` publishes it as 1112.)
 
 Useful commands:
 
@@ -85,6 +107,7 @@ Override `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` (see `src/main/resources/applica
 
 | Method | Path | What it does |
 | --- | --- | --- |
+| GET | `/` | Landing: `/login` for a visitor, `/posts` when signed in |
 | GET | `/signup` | Create an account (username + password) |
 | POST | `/signup` | Register, then log in |
 | GET | `/login` | Log in form (`?error`, `?logout`) |
@@ -95,8 +118,8 @@ Override `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` (see `src/main/resources/applica
 | POST | `/profile` | Save email, gender, location, bio |
 | GET | `/posts` | List + search (`?q=`) + pagination (`?page=`) |
 | GET | `/posts/mine` | Your own posts (needs login) |
-| GET | `/posts/new` | New post form (needs login) |
-| POST | `/posts` | Create (needs login) |
+| GET | `/posts/new` | New post form (account only — guests go to `/login`) |
+| POST | `/posts` | Create (account only — guests go to `/login`) |
 | GET | `/posts/{id}` | Read one post |
 | GET | `/posts/{id}/edit` | Edit form (author only) |
 | POST | `/posts/{id}` | Update (author only) |
@@ -113,14 +136,15 @@ confirmation, unique username, BCrypt hash with strength 11. Signing up logs you
 away; the session id lives in an `HttpOnly` cookie (`JSESSIONID`).
 
 **Continue as guest** (on the login page) creates a real account with a random username and
-a random password nobody knows, signs you in, and shows you as “Guest”. You can post, like
-and edit your own posts, but that account cannot be logged into again — it is a one-visit
-sandbox.
+a random password nobody knows, signs you in, and shows you as “Guest”. That account cannot
+be logged into again — it is a one-visit sandbox — and it is read-only for publishing: the
+new-post form and `POST /posts` both send a guest to `/login` with an explanation.
 
 | Who | Can do |
 | --- | --- |
 | Visitor | browse, search, open a post, like it |
-| Logged in / guest | all of the above, plus create posts, edit the profile |
+| Guest | all of the above, plus a profile and “my posts” — but no publishing |
+| Logged in | all of the above, plus create posts |
 | Author | edit and delete **their own** posts (anyone else gets a 403) |
 
 The five sample posts come from Flyway with no owner, so nobody can edit them.
@@ -140,9 +164,8 @@ like button (the token is rendered into two `<meta>` tags in `fragments.html`).
 ## Layout
 
 ```
-compose.yaml                     # app + db, each built from its own folder
-Docker-app/Dockerfile            # Maven build stage -> JRE 21 runtime
-Docker-db/Dockerfile             # pins postgres:18-alpine
+compose.yaml                     # the two containers: app + db
+Dockerfile                       # app image: Maven build stage -> JRE 21 runtime
 src/main/java/com/example/postboard/
   PostBoardApplication.java
   post/  Post.java               # entity + small view helpers

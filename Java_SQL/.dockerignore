@@ -1,8 +1,13 @@
-target/
-.mvn/wrapper/maven-wrapper.jar
-!/.mvn/wrapper/maven-wrapper.properties
+# The image only consumes the jar Maven already built in target/, so none of
+# the sources need to travel to the Docker daemon.
+src/
+pom.xml
+.mvn/
 .idea/
 *.iml
 .vscode/
 .DS_Store
 Thumbs.db
+compose.yaml
+README.md
+Dockerfile

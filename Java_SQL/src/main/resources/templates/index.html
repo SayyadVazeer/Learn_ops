@@ -14,12 +14,13 @@
             Spring Boot renders the pages, PostgreSQL stores the rows.
         </p>
         <div class="hero-actions">
-            <a class="btn btn-primary" th:href="@{/posts/new}">
+            <a class="btn btn-primary"
+               th:href="${currentUser != null and !currentUser.guest} ? @{/posts/new} : @{/login}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                      stroke-linecap="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14"/>
                 </svg>
-                New post
+                <span th:text="${currentUser != null and !currentUser.guest} ? 'New post' : 'Log in to post'">New post</span>
             </a>
             <span class="hero-stat">
                 <strong th:text="${totalPosts}">0</strong>
