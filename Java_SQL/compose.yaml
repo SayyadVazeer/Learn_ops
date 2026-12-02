@@ -1,14 +1,3 @@
-name: postboard
-
-# Two containers: the app and its database.
-#
-#   mvn -B clean package && docker compose up -d --build   # local development
-#   docker build -t sayyadvazeer/postboard:app .      # then, on a Swarm node:
-#   docker push sayyadvazeer/postboard:app
-#   docker stack deploy -c compose.yaml postboard     #   stack deploy
-#
-# Swarm reads `image:` and ignores `build:` / `depends_on:`, so the image has
-# to exist before the stack is deployed.
 services:
 
   db:
