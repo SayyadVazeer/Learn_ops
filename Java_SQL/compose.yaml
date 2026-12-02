@@ -32,9 +32,6 @@ services:
   app:
     build: .                            # wraps target/*.jar, so build the jar first
     image: sayyadvazeer/postboard:app   # the tag `docker stack deploy` pulls
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
       DB_URL: jdbc:postgresql://db:5432/postboard
       DB_USERNAME: postboard
